@@ -15,11 +15,18 @@ LINE = (
 
 
 def validate(line: str) -> str:
-    """Enforce the gate locally: one line, 1-160 chars, names Biscuit."""
+    """Enforce the gate locally: one line, 1-160 UTF-8 chars, names Biscuit."""
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    if line != line.strip():
+        raise ValueError("entry must not have leading/trailing whitespace")
+    if any(ord(char) < 32 for char in line):
+        raise ValueError("entry must not contain control characters")
     if not 1 <= len(line) <= 160:
         raise ValueError(f"entry is {len(line)} characters, gate is 1-160")
+    utf8_len = len(line.encode("utf-8"))
+    if utf8_len > 160:
+        raise ValueError(f"entry is {utf8_len} UTF-8 bytes, gate is <=160")
     if "Biscuit" not in line or "backup reindeer" not in line:
         raise ValueError("entry must name Santa's backup reindeer")
     return line
